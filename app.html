@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio | Self Evidence - posting</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+<style>
+main{max-width:1080px}
+.card{background:rgba(29,20,12,.75);border:1px solid #3a2a18;border-radius:14px;padding:22px;margin:18px 0}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.col{flex:1;min-width:300px}
+button{background:var(--gold);color:#1a1006;border:0;border-radius:999px;padding:11px 22px;font:600 15px Inter,system-ui;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button:disabled{opacity:.4;cursor:not-allowed}
+select,textarea{width:100%;background:#120c07;color:var(--ink);border:1px solid #4a3620;border-radius:8px;padding:10px;font:15px Inter,system-ui}
+textarea{min-height:90px}
+label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink);margin:6px 0}
+.check input{width:18px;height:18px;accent-color:#e2b366}
+.prof{display:flex;align-items:center;gap:16px}
+.prof img{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold)}
+.stats{display:flex;gap:26px;margin-top:10px}
+.stats b{display:block;font-size:22px;color:var(--gold)}
+.stats span{font-size:13px;color:var(--muted)}
+video{width:100%;max-height:520px;border-radius:10px;background:#000}
+.lib{display:flex;gap:8px;flex-wrap:wrap}
+.lib button{padding:7px 14px;font-size:13px}
+.lib button.on{outline:2px solid #fff3}
+.note{font-size:13px;color:var(--muted)}
+.warn{color:#f0b070;font-size:14px}
+.status{font-family:ui-monospace,monospace;font-size:14px;background:#120c07;border-radius:8px;padding:12px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid #3a2a18;text-align:left}
+td img{width:48px;height:64px;object-fit:cover;border-radius:6px}
+.hide{display:none}
+h2{margin-top:0}
+</style></head><body><main>
+<div class="top"><img src="icon.png" alt=""><strong>SELF EVIDENCE</strong><span class="muted">&nbsp;Studio · posting to TikTok</span></div>
+<nav class="muted"><a href="index.html">Home</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+
+<section class="card" id="connect">
+ <h2>1. Connect your TikTok account</h2>
+ <p>Sign in with TikTok to let Self Evidence Studio publish our approved videos to the account and read its stats.</p>
+ <button id="btnLogin">Continue with TikTok</button>
+ <p class="note">You can disconnect at any time here or in TikTok settings.</p>
+</section>
+
+<section class="card hide" id="profile">
+ <h2>Connected account <span class="note">(user.info.basic + user.info.stats)</span></h2>
+ <div class="prof"><img id="avatar" alt=""><div><div id="dname" style="font-size:20px"></div>
+  <div class="stats"><div><b id="sFollowers">-</b><span>Followers</span></div><div><b id="sFollowing">-</b><span>Following</span></div><div><b id="sLikes">-</b><span>Likes</span></div><div><b id="sVideos">-</b><span>Videos</span></div></div></div></div>
+ <p><button class="ghost" id="btnLogout">Disconnect TikTok</button></p>
+</section>
+
+<section class="card hide" id="compose">
+ <h2>2. Post a video <span class="note">(Content Posting API)</span></h2>
+ <div class="row">
+  <div class="col">
+   <label>Choose an approved video</label><div class="lib" id="lib"></div>
+   <p></p><video id="preview" controls playsinline></video>
+   <p class="note" id="vinfo"></p>
+  </div>
+  <div class="col">
+   <p>Posting to: <b id="creatorName"></b></p>
+   <label for="title">Caption</label><textarea id="title" maxlength="2200"></textarea>
+   <label for="privacy">Who can view this video</label>
+   <select id="privacy"><option value="" selected disabled>Select privacy</option></select>
+   <label>Allow users to</label>
+   <div class="check"><input type="checkbox" id="allowComment"><span>Comment</span></div>
+   <div class="check"><input type="checkbox" id="allowDuet"><span>Duet</span></div>
+   <div class="check"><input type="checkbox" id="allowStitch"><span>Stitch</span></div>
+   <label>Content disclosure</label>
+   <div class="check"><input type="checkbox" id="disclose"><span>Disclose video content (promotes a brand, product or service)</span></div>
+   <div id="discloseBox" class="hide" style="margin-left:26px">
+    <div class="check"><input type="checkbox" id="yourBrand"><span>Your brand</span></div>
+    <div class="check"><input type="checkbox" id="branded"><span>Branded content</span></div>
+    <p class="note" id="discloseLabel"></p>
+   </div>
+   <p class="warn" id="warn"></p>
+   <p class="note" id="consent">By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.</p>
+   <p><button id="btnPost" disabled>Post to TikTok</button> <button class="ghost" id="btnDraft" disabled>Send to TikTok drafts</button></p>
+   <p class="note">"Post to TikTok" publishes directly (video.publish). "Send to TikTok drafts" uploads it to your TikTok inbox to finish in the app (video.upload). After posting, it may take a few minutes for the video to appear on your profile.</p>
+  </div>
+ </div>
+ <div class="status hide" id="status"></div>
+</section>
+
+<section class="card hide" id="posts">
+ <h2>3. Our recent posts <span class="note">(video.list)</span> <button class="ghost" id="btnRefresh" style="float:right">Refresh</button></h2>
+ <table><thead><tr><th></th><th>Title</th><th>Posted</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th></tr></thead><tbody id="vids"></tbody></table>
+</section>
+</main>
+<script>
+let API = '', S = localStorage.getItem('se_session') || '', creator = null, lib = [], sel = null;
+const $ = id => document.getElementById(id);
+const fmt = n => (n ?? 0).toLocaleString('en-US');
+async function call(path, opt = {}) {
+  const r = await fetch(API + path, {...opt, headers: {'Content-Type': 'application/json', 'X-Session': S}});
+  const j = await r.json(); if (r.status === 401) { S = ''; localStorage.removeItem('se_session'); show(); }
+  return j;
+}
+function show() {
+  const on = !!S;
+  $('connect').classList.toggle('hide', on);
+  for (const id of ['profile', 'compose', 'posts']) $(id).classList.toggle('hide', !on);
+}
+async function loadMe() {
+  const u = ((await call('/api/me')).data || {}).user || {};
+  $('avatar').src = u.avatar_url || 'icon.png'; $('dname').textContent = u.display_name || '';
+  $('sFollowers').textContent = fmt(u.follower_count); $('sFollowing').textContent = fmt(u.following_count);
+  $('sLikes').textContent = fmt(u.likes_count); $('sVideos').textContent = fmt(u.video_count);
+}
+const PRIV = {PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends', FOLLOWER_OF_CREATOR: 'Followers', SELF_ONLY: 'Only me'};
+async function loadCreator() {
+  const j = await call('/api/creator_info'); creator = j.data || null;
+  if (!creator) { $('warn').textContent = (j.error && j.error.message) || 'Could not read creator info.'; return; }
+  $('creatorName').textContent = creator.creator_nickname + (creator.creator_username ? ' (@' + creator.creator_username + ')' : '');
+  const p = $('privacy'); p.length = 1;
+  for (const o of creator.privacy_level_options || []) p.add(new Option(PRIV[o] || o, o));
+  for (const [k, id] of [['comment_disabled', 'allowComment'], ['duet_disabled', 'allowDuet'], ['stitch_disabled', 'allowStitch']]) {
+    $(id).checked = false; $(id).disabled = !!creator[k];
+    if (creator[k]) $(id).nextElementSibling.textContent += ' (turned off in your TikTok settings)';
+  }
+  validate();
+}
+async function loadLib() {
+  lib = (await call('/api/library')).items || []; $('lib').innerHTML = '';
+  lib.forEach((v, i) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = v.file.replace('.mp4', '');
+    b.onclick = () => pick(i, b); $('lib').append(b); if (i === 0) pick(0, b); });
+}
+function pick(i, b) {
+  sel = lib[i]; document.querySelectorAll('#lib button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  $('preview').src = API + '/media/' + encodeURIComponent(sel.file);
+  $('vinfo').textContent = sel.file + ' · ' + sel.duration + ' s · ' + (sel.size / 1048576).toFixed(1) + ' MB';
+  validate();
+}
+function validate() {
+  let w = '';
+  if (creator && sel && sel.duration > creator.max_video_post_duration_sec) w = 'This video is longer than the ' + creator.max_video_post_duration_sec + ' s allowed for this account.';
+  const d = $('disclose').checked, yb = $('yourBrand').checked, bc = $('branded').checked;
+  $('discloseBox').classList.toggle('hide', !d);
+  if (d && !yb && !bc) w = w || 'You need to indicate if your content promotes yourself, a third party, or both.';
+  $('discloseLabel').textContent = !d ? '' : bc ? 'Your video will be labeled as "Paid partnership".' : yb ? 'Your video will be labeled as "Promotional content".' : '';
+  const priv = $('privacy');
+  [...priv.options].forEach(o => { if (o.value === 'SELF_ONLY') { o.disabled = d && bc; o.textContent = PRIV.SELF_ONLY + (d && bc ? ' (branded content can\'t be private)' : ''); } });
+  if (priv.value === 'SELF_ONLY' && d && bc) priv.value = '';
+  $('consent').innerHTML = 'By posting, you agree to TikTok\'s ' + (d && bc ? '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">Branded Content Policy</a> and ' : '') + '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Music Usage Confirmation</a>.';
+  $('warn').textContent = w;
+  $('btnPost').disabled = !(creator && sel && priv.value && !w);
+  $('btnDraft').disabled = !(sel && !(creator && sel.duration > creator.max_video_post_duration_sec));
+}
+async function post(mode) {
+  $('btnPost').disabled = $('btnDraft').disabled = true;
+  const st = $('status'); st.classList.remove('hide'); st.textContent = 'Uploading ' + sel.file + ' to TikTok…';
+  const body = {file: sel.file, mode, title: $('title').value, privacy_level: $('privacy').value,
+    disable_comment: !$('allowComment').checked, disable_duet: !$('allowDuet').checked, disable_stitch: !$('allowStitch').checked,
+    brand_organic_toggle: $('disclose').checked && $('yourBrand').checked, brand_content_toggle: $('disclose').checked && $('branded').checked};
+  const j = await call('/api/publish', {method: 'POST', body: JSON.stringify(body)});
+  if (!j.publish_id) { st.textContent = 'Error: ' + JSON.stringify(j.error || j); validate(); return; }
+  st.textContent = 'Uploaded. publish_id: ' + j.publish_id + '\nChecking status…';
+  for (let i = 0; i < 60; i++) {
+    const s = (await call('/api/status?publish_id=' + encodeURIComponent(j.publish_id))).data || {};
+    st.textContent = 'publish_id: ' + j.publish_id + '\nStatus: ' + (s.status || '…') + (s.fail_reason ? '\nReason: ' + s.fail_reason : '') +
+      (s.status === 'SEND_TO_USER_INBOX' ? '\nSent to your TikTok inbox: open the TikTok app to finish the post.' : '') +
+      (s.status === 'PUBLISH_COMPLETE' ? '\nPublished. It may take a few minutes to appear on your profile.' : '');
+    if (['PUBLISH_COMPLETE', 'FAILED', 'SEND_TO_USER_INBOX'].includes(s.status)) break;
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  validate(); loadVideos(); loadMe();
+}
+async function loadVideos() {
+  const v = ((await call('/api/videos')).data || {}).videos || [];
+  $('vids').innerHTML = v.length ? '' : '<tr><td colspan="7" class="note">No posts yet.</td></tr>';
+  for (const x of v) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><img src="${x.cover_image_url || ''}" alt=""></td><td><a target="_blank"></a></td><td>${new Date(x.create_time * 1000).toLocaleDateString('en-US')}</td><td>${fmt(x.view_count)}</td><td>${fmt(x.like_count)}</td><td>${fmt(x.comment_count)}</td><td>${fmt(x.share_count)}</td>`;
+    const a = tr.querySelector('a'); a.href = x.share_url; a.textContent = x.title || '(no caption)'; $('vids').append(tr);
+  }
+}
+['privacy', 'disclose', 'yourBrand', 'branded'].forEach(id => $(id).addEventListener('change', validate));
+$('btnPost').onclick = () => post('direct'); $('btnDraft').onclick = () => post('draft');
+$('btnRefresh').onclick = () => { loadVideos(); loadMe(); };
+$('btnLogin').onclick = () => { location.href = API + '/auth/start'; };
+$('btnLogout').onclick = async () => { await call('/auth/logout', {method: 'POST'}); S = ''; localStorage.removeItem('se_session'); show(); };
+(async () => {
+  API = (await (await fetch('config.json?' + Date.now())).json()).api;
+  show(); if (S) { loadMe(); loadCreator(); loadLib(); loadVideos(); }
+})();
+</script></body></html>
